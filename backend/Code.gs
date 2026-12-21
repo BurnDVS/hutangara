@@ -2,6 +2,8 @@ const TOTAL = 300000;
 const MINIMUM = 5000;
 const RECEIPT_LIMIT = 3 * 1024 * 1024;
 const RECEIPT_COLUMN = 6;
+const EMAIL_COLUMN = 7;
+const EMAIL_HEADER = 'Status E-mel Ara';
 const RECEIPT_TYPES = {'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png'};
 const REDIRECT_URI = 'https://burndvs.github.io/hutangara/';
 const ZONE = 'Asia/Kuala_Lumpur';
@@ -18,7 +20,7 @@ function setupHutangAra() {
 }
 
 function doGet() {
-  return json_({ok: true, service: 'HutangAra', api: 4});
+  return json_({ok: true, service: 'HutangAra', api: 5});
 }
 
 function doPost(e) {
@@ -85,9 +87,23 @@ function doPost(e) {
       }
       const next = tab.getLastRow() + 1;
       const values = [candidate.id, candidate.date, candidate.cents / 100, candidate.note ? "'" + candidate.note : '', new Date()];
-      if (receiptId) values.push(receiptId);
+      const viewer = email_(props.getProperty('VIEWER_EMAIL'));
+      if (viewer) {
+        const header = tab.getRange(1, EMAIL_COLUMN);
+        if (header.getValue() === '') {
+          if (next > 2 && !tab.getRange(2, EMAIL_COLUMN, next - 2, 1).isBlank()) {
+            throw new Error('Lajur status e-mel sudah digunakan.');
+          }
+          header.setValue(EMAIL_HEADER);
+        }
+        if (header.getValue() !== EMAIL_HEADER) throw new Error('Tajuk lajur status e-mel berubah.');
+        values.push(receiptId, 'pending');
+      } else if (receiptId) {
+        values.push(receiptId);
+      }
       tab.getRange(next, 1, 1, values.length).setValues([values]);
       SpreadsheetApp.flush();
+      if (viewer) sendPaymentEmail_(tab.getRange(next, EMAIL_COLUMN), viewer, candidate, state.balance - candidate.cents);
       return json_({...state_(tab), role, receiptUploads: Boolean(folderId)});
     } finally {
       lock.releaseLock();
@@ -95,6 +111,72 @@ function doPost(e) {
   } catch (error) {
     console.error(error.message);
     return json_({ok: false, code: 'SERVER'});
+  }
+}
+
+// Run once from the editor to authorise mail and install the retry trigger.
+function setupPaymentEmails() {
+  if (!email_(PropertiesService.getScriptProperties().getProperty('VIEWER_EMAIL'))) {
+    throw new Error('Tetapkan VIEWER_EMAIL sebelum mengaktifkan notifikasi.');
+  }
+  MailApp.getRemainingDailyQuota();
+  if (!ScriptApp.getProjectTriggers().some(trigger => trigger.getHandlerFunction() === 'retryPaymentEmails')) {
+    ScriptApp.newTrigger('retryPaymentEmails').timeBased().everyMinutes(15).create();
+  }
+  console.log('Notifikasi bayaran sedia. Percubaan semula setiap 15 minit.');
+}
+
+function retryPaymentEmails() {
+  const props = PropertiesService.getScriptProperties();
+  const viewer = email_(props.getProperty('VIEWER_EMAIL'));
+  if (!viewer) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const tab = ledger_(SpreadsheetApp.openById(props.getProperty('SPREADSHEET_ID')));
+    const count = tab.getLastRow() - 1;
+    if (!count || tab.getRange(1, EMAIL_COLUMN).getValue() !== EMAIL_HEADER) return;
+    const rows = tab.getRange(2, 1, count, EMAIL_COLUMN).getValues();
+    const payments = new Map(state_(tab).payments.map(payment => [payment.id, payment]));
+    let balance = TOTAL;
+    for (const [index, row] of rows.entries()) {
+      const payment = payments.get(row[0]);
+      if (!payment) continue;
+      balance -= payment.cents;
+      if (row[EMAIL_COLUMN - 1] === 'pending' &&
+          !sendPaymentEmail_(tab.getRange(index + 2, EMAIL_COLUMN), viewer, payment, balance)) return;
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function paymentEmail_(viewer, payment, balance) {
+  const format = cents => 'RM' + (cents / 100).toLocaleString('en-MY', {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  return {
+    to: viewer,
+    name: 'HutangAra',
+    subject: 'HutangAra: Bayaran direkodkan',
+    body: [
+      'Hai Ara,', '',
+      'Bayaran ' + format(payment.cents) + ' pada ' + payment.date.split('-').reverse().join('/') + ' telah direkodkan.',
+      'Baki selepas bayaran ini: ' + format(balance), '',
+      'Semak rekod bayaran di ' + REDIRECT_URI
+    ].join('\n')
+  };
+}
+
+function sendPaymentEmail_(status, viewer, payment, balance) {
+  try {
+    MailApp.sendEmail(paymentEmail_(viewer, payment, balance));
+    status.setValue('sent');
+    SpreadsheetApp.flush();
+    return true;
+  } catch (_) {
+    console.warn('Notifikasi HutangAra masih menunggu penghantaran. ID rekod: ' + payment.id);
+    return false;
   }
 }
 
@@ -260,7 +342,9 @@ function json_(data) {
 function testHutangAra() {
   const key = 'a'.repeat(64);
   const sample = {id: Utilities.getUuid(), cents: 5000, date: '2024-01-01', note: ' Catatan '};
+  const email = paymentEmail_('viewer@example.com', sample, 295000);
   const checks = [
+    email.to === 'viewer@example.com' && email.body.includes('RM50.00') && email.body.includes('RM2,950.00') && email.body.includes('01/01/2024') && email.body.includes(REDIRECT_URI),
     amountError_(4999, TOTAL) === 'MIN',
     amountError_(5000, TOTAL) === '',
     amountError_(300001, TOTAL) === 'OVER',
