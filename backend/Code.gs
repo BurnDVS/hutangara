@@ -15,7 +15,7 @@ function setupHutangAra() {
 }
 
 function doGet() {
-  return json_({ok: true, service: 'HutangAra', api: 2});
+  return json_({ok: true, service: 'HutangAra', api: 3});
 }
 
 function doPost(e) {
@@ -27,7 +27,8 @@ function doPost(e) {
     const props = PropertiesService.getScriptProperties();
     if (!request || typeof request !== 'object') return json_({ok: false, code: 'INPUT'});
     if (request.action === 'exchange') return json_(exchange_(request, props));
-    if (!authorised_(request.session)) return json_({ok: false, code: 'AUTH'});
+    const role = sessionRole_(request.session, props);
+    if (!role) return json_({ok: false, code: 'AUTH'});
     if (request.action === 'logout') {
       CacheService.getScriptCache().remove('session:' + request.session);
       return json_({ok: true});
@@ -35,11 +36,19 @@ function doPost(e) {
     if (request.action !== 'read' && request.action !== 'record') {
       return json_({ok: false, code: 'INPUT'});
     }
+    if (request.action === 'record' && role !== 'owner') {
+      return json_({ok: false, code: 'FORBIDDEN'});
+    }
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(5000)) return json_({ok: false, code: 'BUSY'});
     try {
       const tab = ledger_(SpreadsheetApp.openById(props.getProperty('SPREADSHEET_ID')));
       const state = state_(tab);
+      if (role === 'viewer') {
+        const {total, paid, balance, payments} = state;
+        return json_({ok: true, role, total, paid, balance, payments: payments.map(({date, cents}) => ({date, cents}))});
+      }
+      state.role = role;
       if (request.action === 'read') return json_(state);
       const candidate = payment_(request);
       if (!candidate) return json_({ok: false, code: 'INPUT'});
@@ -68,8 +77,8 @@ function doPost(e) {
 function exchange_(request, props) {
   const client = props.getProperty('GOOGLE_CLIENT_ID');
   const secret = props.getProperty('GOOGLE_CLIENT_SECRET');
-  const email = props.getProperty('OWNER_EMAIL');
-  if (!client || !secret || !email) return {ok: false, code: 'CONFIG'};
+  const owner = email_(props.getProperty('OWNER_EMAIL'));
+  if (!client || !secret || !owner) return {ok: false, code: 'CONFIG'};
   if (typeof request.code !== 'string' || request.code.length < 10 || request.code.length > 512 || !validToken_(request.verifier)) {
     return {ok: false, code: 'INPUT'};
   }
@@ -88,11 +97,16 @@ function exchange_(request, props) {
   });
   if (response.getResponseCode() !== 200) return {ok: false, code: 'GOOGLE'};
   const identity = JSON.parse(response.getContentText());
-  if (!identity.sub || identity.email_verified !== true || String(identity.email).toLowerCase() !== email.trim().toLowerCase()) {
+  const email = email_(identity.email);
+  if (!identity.sub || identity.email_verified !== true || !email) {
     return {ok: false, code: 'OWNER'};
   }
+  const viewer = email_(props.getProperty('VIEWER_EMAIL'));
+  const role = email === owner ? 'owner' : email === viewer ? 'viewer' : '';
+  if (!role) return {ok: false, code: 'OWNER'};
   const session = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
-  CacheService.getScriptCache().put('session:' + session, '1', 3600);
+  const grant = role === 'owner' ? '1' : 'viewer:' + email;
+  CacheService.getScriptCache().put('session:' + session, grant, 3600);
   return {ok: true, session};
 }
 
@@ -100,8 +114,16 @@ function validToken_(value) {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 }
 
-function authorised_(token) {
-  return validToken_(token) && CacheService.getScriptCache().get('session:' + token) === '1';
+function email_(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+function sessionRole_(token, props) {
+  if (!validToken_(token)) return '';
+  const grant = CacheService.getScriptCache().get('session:' + token);
+  if (grant === '1') return 'owner';
+  const viewer = email_(props.getProperty('VIEWER_EMAIL'));
+  return viewer && grant === 'viewer:' + viewer ? 'viewer' : '';
 }
 
 function ledger_(sheet) {
@@ -170,7 +192,7 @@ function testHutangAra() {
     amountError_(300001, TOTAL) === 'OVER',
     amountError_(2500, 2500) === '',
     amountError_(0, 0) === 'INPUT',
-    validToken_(key) && !validToken_('z' + key.slice(1)) && !authorised_('invalid'),
+    validToken_(key) && !validToken_('z' + key.slice(1)) && !sessionRole_('invalid', null),
     payment_(sample).note === 'Catatan',
     payment_({...sample, date: '2024-02-30'}) === null,
     payment_({...sample, cents: 5000.5}) === null
