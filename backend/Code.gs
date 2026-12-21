@@ -1,5 +1,6 @@
 const TOTAL = 300000;
 const MINIMUM = 5000;
+const REDIRECT_URI = 'https://burndvs.github.io/hutangara/';
 const ZONE = 'Asia/Kuala_Lumpur';
 const HEADERS = ['ID', 'Tarikh Bayaran', 'Amaun (RM)', 'Catatan', 'Direkod Pada'];
 
@@ -9,15 +10,12 @@ function setupHutangAra() {
   if (!sheet) throw new Error('Buka Apps Script daripada Sheet HutangAra.');
   const props = PropertiesService.getScriptProperties();
   props.setProperty('SPREADSHEET_ID', sheet.getId());
-  if (!props.getProperty('ACCESS_KEY')) {
-    props.setProperty('ACCESS_KEY', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
-  }
   ledger_(sheet);
-  console.log('Persediaan HutangAra siap. Kunci tersedia dalam Script Properties.');
+  console.log('Persediaan Sheet HutangAra siap.');
 }
 
 function doGet() {
-  return json_({ok: true, service: 'HutangAra', api: 1});
+  return json_({ok: true, service: 'HutangAra', api: 2});
 }
 
 function doPost(e) {
@@ -27,8 +25,12 @@ function doPost(e) {
     let request;
     try { request = JSON.parse(body); } catch (_) { return json_({ok: false, code: 'INPUT'}); }
     const props = PropertiesService.getScriptProperties();
-    if (!request || !authorised_(request.key, props.getProperty('ACCESS_KEY'))) {
-      return json_({ok: false, code: 'AUTH'});
+    if (!request || typeof request !== 'object') return json_({ok: false, code: 'INPUT'});
+    if (request.action === 'exchange') return json_(exchange_(request, props));
+    if (!authorised_(request.session)) return json_({ok: false, code: 'AUTH'});
+    if (request.action === 'logout') {
+      CacheService.getScriptCache().remove('session:' + request.session);
+      return json_({ok: true});
     }
     if (request.action !== 'read' && request.action !== 'record') {
       return json_({ok: false, code: 'INPUT'});
@@ -63,11 +65,43 @@ function doPost(e) {
   }
 }
 
-function authorised_(key, expected) {
-  if (!expected || typeof key !== 'string' || !/^[a-f0-9]{64}$/.test(key)) return false;
-  let diff = key.length ^ expected.length;
-  for (let i = 0; i < 64; i++) diff |= key.charCodeAt(i) ^ expected.charCodeAt(i);
-  return diff === 0;
+function exchange_(request, props) {
+  const client = props.getProperty('GOOGLE_CLIENT_ID');
+  const secret = props.getProperty('GOOGLE_CLIENT_SECRET');
+  const email = props.getProperty('OWNER_EMAIL');
+  if (!client || !secret || !email) return {ok: false, code: 'CONFIG'};
+  if (typeof request.code !== 'string' || request.code.length < 10 || request.code.length > 512 || !validToken_(request.verifier)) {
+    return {ok: false, code: 'INPUT'};
+  }
+  const google = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+    method: 'post', muteHttpExceptions: true,
+    payload: {
+      code: request.code, client_id: client, client_secret: secret,
+      redirect_uri: REDIRECT_URI, grant_type: 'authorization_code', code_verifier: request.verifier
+    }
+  });
+  if (google.getResponseCode() !== 200) return {ok: false, code: 'GOOGLE'};
+  const access = JSON.parse(google.getContentText()).access_token;
+  if (!access) return {ok: false, code: 'GOOGLE'};
+  const response = UrlFetchApp.fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+    headers: {Authorization: 'Bearer ' + access}, muteHttpExceptions: true
+  });
+  if (response.getResponseCode() !== 200) return {ok: false, code: 'GOOGLE'};
+  const identity = JSON.parse(response.getContentText());
+  if (!identity.sub || identity.email_verified !== true || String(identity.email).toLowerCase() !== email.trim().toLowerCase()) {
+    return {ok: false, code: 'OWNER'};
+  }
+  const session = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  CacheService.getScriptCache().put('session:' + session, '1', 3600);
+  return {ok: true, session};
+}
+
+function validToken_(value) {
+  return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+}
+
+function authorised_(token) {
+  return validToken_(token) && CacheService.getScriptCache().get('session:' + token) === '1';
 }
 
 function ledger_(sheet) {
@@ -136,7 +170,7 @@ function testHutangAra() {
     amountError_(300001, TOTAL) === 'OVER',
     amountError_(2500, 2500) === '',
     amountError_(0, 0) === 'INPUT',
-    authorised_(key, key) && !authorised_(key, 'b' + key.slice(1)),
+    validToken_(key) && !validToken_('z' + key.slice(1)) && !authorised_('invalid'),
     payment_(sample).note === 'Catatan',
     payment_({...sample, date: '2024-02-30'}) === null,
     payment_({...sample, cents: 5000.5}) === null
