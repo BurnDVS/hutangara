@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "HutangAra",
+  "short_name": "HutangAra",
+  "lang": "ms-MY",
+  "description": "Urus rekod bayaran hutang peribadi.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5eff9",
+  "theme_color": "#f5eff9",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
