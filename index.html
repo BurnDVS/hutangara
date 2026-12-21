@@ -13,23 +13,24 @@
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 8% 0%,#ffe1d9 0,transparent 35%),radial-gradient(ellipse at 97% 20%,#ddd5ff 0,transparent 46%),#f5eff9;color:var(--ink)}[hidden]{display:none!important}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.58}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7047c7;outline-offset:3px}button:active:not(:disabled){transform:translateY(2px)}
 .shell{max-width:1060px;margin:auto;padding:26px clamp(16px,4vw,40px) 30px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:27px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.035em;font-size:1.55rem}.mark{display:grid;place-items:center;width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#f6c6ff,#ae83e9);color:#3d236c;box-shadow:var(--raise);font-size:1.4rem}.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:end}
 .soft,.primary,.scan,.light{border:0;font-weight:760;border-radius:16px;padding:11px 16px;transition:transform .15s,box-shadow .15s}.soft{background:#fff9;color:#46276c;box-shadow:0 4px 10px #5c3a7e18,inset 0 1px #fff}.primary{color:#fff;background:linear-gradient(145deg,#8457d0,#542ea1);box-shadow:0 8px 14px #56349c42,inset 0 2px 2px #e7ceff5c,inset 0 -4px 5px #2d126b44}.light{background:#fff;color:#342043;box-shadow:0 8px 16px #38205f32}.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:36px;padding:clamp(25px,5vw,54px);color:#fff;background:linear-gradient(133deg,#35204e 8%,#57338c 64%,#7952b0);box-shadow:0 21px 44px #6c4d9a3c,inset 0 2px 4px #f3d8ff55,inset 0 -5px 9px #2a164d66}.hero:after{content:'';position:absolute;z-index:-1;right:clamp(-85px,2vw,22px);top:-44px;width:clamp(160px,31vw,320px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 31% 25%,#d4b7ff 0,#aa7ae1 35%,#7954c4 66%,#4f2b8c 93%);box-shadow:inset -9px -12px 24px #3c256b63,0 22px 43px #21103761;opacity:.73}.hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.07;letter-spacing:-.06em;margin:0 0 .5rem;max-width:14ch}.hero p{color:#f4e9ff;margin:.4rem 0 1rem}.hero #balance{font-size:clamp(2.25rem,7vw,4.5rem);font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums;line-height:1.04;display:block;margin:.15rem 0 1.45rem}.progress{height:14px;background:#27124583;border-radius:24px;overflow:hidden;box-shadow:inset 0 3px 5px #18082b63}.bar{height:100%;width:0;border-radius:24px;background:linear-gradient(90deg,#a9e9d2,#def8cf);transition:width .45s ease}.progressline{display:flex;justify-content:space-between;gap:12px;margin-top:9px;color:#f4e9ff;font-size:.9rem}.status{font-size:.93rem;font-weight:650;margin:15px 4px;color:#563687;min-height:1.35em}.status[data-error=true]{color:#9a2945}
-.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.tile,.panel{background:var(--paper);border:1px solid var(--edge);border-radius:26px;box-shadow:var(--raise)}.tile{padding:18px 19px}.tile:nth-child(1){background:#e0f5ed}.tile:nth-child(2){background:#f6e6fd}.tile:nth-child(3){background:#ffe8dd}.tile span{display:block;color:var(--muted);font-size:.88rem;font-weight:650}.tile strong{font-size:clamp(1.05rem,2.6vw,1.55rem);display:block;margin-top:5px;letter-spacing:-.035em;overflow-wrap:anywhere}.actions{display:flex;justify-content:center;margin:25px 0}.scan{display:flex;align-items:center;gap:11px;padding:14px 27px 14px 15px;background:linear-gradient(145deg,#f6ccfd,#e1b6fc 65%,#cf92ed);color:#3c1759;box-shadow:0 10px 17px #9953b445,inset 0 2px 4px #fff9,inset 0 -5px 9px #a44cb42d}.scan svg{width:31px;height:31px;padding:4px;border-radius:9px;background:#fff5}.columns{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(300px,1.2fr);gap:17px;align-items:start}.panel{padding:clamp(16px,3vw,25px)}h2{margin:0 0 15px;font-size:1.32rem;letter-spacing:-.025em}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:.88rem;font-weight:700;margin-bottom:13px;min-width:0}input,textarea{display:block;width:100%;margin:7px 0 0;padding:10px 11px;border:1px solid #ded2e8;border-radius:12px;background:#fffaff;color:var(--ink);box-shadow:inset 0 2px 4px #72558213;min-width:0}textarea{resize:vertical;font-family:inherit}.hint,.muted{color:var(--muted);font-size:.88rem}.hint{margin:0 0 12px}.form-button{width:100%}.ledger{margin:0;padding:0;list-style:none}.ledger li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid #eae0ef}.ledger .note{display:block;margin-top:4px;overflow-wrap:anywhere}.ledger strong{color:#4f2b89}.empty{margin:0;color:var(--muted);padding:8px 0}.foot{text-align:center;color:var(--muted);font-size:.82rem;margin:25px 0 0}.login{margin-top:40px}.login .light{display:inline-flex;align-items:center;gap:11px;margin-top:5px}.g{font:bold 1.15rem system-ui;color:#4285f4}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.tile,.panel{background:var(--paper);border:1px solid var(--edge);border-radius:26px;box-shadow:var(--raise)}.tile{padding:18px 19px}.tile:nth-child(1){background:#e0f5ed}.tile:nth-child(2){background:#f6e6fd}.tile:nth-child(3){background:#ffe8dd}.tile span{display:block;color:var(--muted);font-size:.88rem;font-weight:650}.tile strong{font-size:clamp(1.05rem,2.6vw,1.55rem);display:block;margin-top:5px;letter-spacing:-.035em;overflow-wrap:anywhere}.actions{display:flex;justify-content:center;margin:25px 0}.scan{display:flex;align-items:center;gap:11px;padding:14px 27px 14px 15px;background:linear-gradient(145deg,#f6ccfd,#e1b6fc 65%,#cf92ed);color:#3c1759;box-shadow:0 10px 17px #9953b445,inset 0 2px 4px #fff9,inset 0 -5px 9px #a44cb42d}.scan svg{width:31px;height:31px;padding:4px;border-radius:9px;background:#fff5}.columns{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(300px,1.2fr);gap:17px;align-items:start}.panel{padding:clamp(16px,3vw,25px)}h2{margin:0 0 15px;font-size:1.32rem;letter-spacing:-.025em}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:.88rem;font-weight:700;margin-bottom:13px;min-width:0}input,textarea{display:block;width:100%;margin:7px 0 0;padding:10px 11px;border:1px solid #ded2e8;border-radius:12px;background:#fffaff;color:var(--ink);box-shadow:inset 0 2px 4px #72558213;min-width:0}textarea{resize:vertical;font-family:inherit}.hint,.muted{color:var(--muted);font-size:.88rem}.hint{margin:0 0 12px}.form-button{width:100%}.ledger{margin:0;padding:0;list-style:none}.ledger li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid #eae0ef}.ledger .note{display:block;margin-top:4px;overflow-wrap:anywhere}.ledger strong{color:#4f2b89}.empty{margin:0;color:var(--muted);padding:8px 0}.foot{text-align:center;color:var(--muted);font-size:.82rem;margin:25px 0 0}.login{margin-top:40px}.viewer-message{margin:18px 0 0;color:var(--muted);font-weight:650}.columns[data-viewer=true]{grid-template-columns:1fr;margin-top:17px}.login .light{display:inline-flex;align-items:center;gap:11px;margin-top:5px}.g{font:bold 1.15rem system-ui;color:#4285f4}
 #qr-dialog{border:1px solid #fff;color:var(--ink);background:#fcf4ff;border-radius:27px;text-align:center;width:min(460px,calc(100% - 30px));max-height:90dvh;box-shadow:0 25px 70px #33204360,inset 0 -5px 10px #784b9f17;padding:22px}#qr-dialog::backdrop{background:#26163791;backdrop-filter:blur(5px)}.qr-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.qr-media{width:100%;max-height:40vh;border-radius:15px;background:#30233d;object-fit:contain}.qr-result{display:block;background:#f0e5f9;border-radius:12px;padding:12px;overflow-wrap:anywhere;max-height:7rem;overflow:auto;text-align:left}
 @media(max-width:670px){.columns{grid-template-columns:1fr}.tile{padding:13px 9px}.top{margin-bottom:17px}.shell{padding-top:15px}.hero{border-radius:28px}.hero:after{right:-62px;top:-28px}.meters{gap:8px}.brand{font-size:1.26rem}.mark{width:37px;height:37px}.tools .soft{padding:9px 10px;font-size:.84rem}.login{margin-top:17px}}@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body><main class="shell">
 <header class="top"><div class="brand"><span class="mark" aria-hidden="true">H</span> HutangAra</div><div class="tools"><button type="button" class="soft" id="install" hidden>Pasang app</button><button type="button" class="soft" id="refresh" hidden>Muat semula</button><button type="button" class="soft" id="logout" hidden>Log keluar</button></div></header>
-<section class="hero login" id="login"><h1>Urus bayaran hutang</h1><p>Log masuk untuk buka dashboard dan rekod bayaran kau.</p><button type="button" class="light" id="signin"><span class="g" aria-hidden="true">G</span> Log masuk dengan Google</button></section>
+<section class="hero login" id="login"><h1>Status bayaran hutang</h1><p>Gunakan akaun Google yang diberi akses untuk buka dashboard.</p><button type="button" class="light" id="signin"><span class="g" aria-hidden="true">G</span> Log masuk dengan Google</button></section>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <div id="dashboard" hidden>
 <section class="hero" aria-labelledby="balance-title"><h1 id="balance-title">Baki hutang</h1><strong id="balance">—</strong><div class="progress" role="progressbar" aria-label="Kemajuan bayaran" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="bar" id="bar"></div></div><div class="progressline"><span>Kemajuan bayaran</span><strong id="percent">—</strong></div></section>
 <section class="meters" aria-label="Ringkasan bayaran"><div class="tile"><span>Jumlah dibayar</span><strong id="paid">—</strong></div><div class="tile"><span>Hutang asal</span><strong id="total">—</strong></div><div class="tile"><span>Bilangan bayaran</span><strong id="count">—</strong></div></section>
-<div class="actions"><button type="button" id="scan" class="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 7h3v3H7zm7 0h3v3h-3zm-7 7h3v3H7zm7 0h3v3h-3z"/></svg>Scan QR</button></div>
-<div class="columns"><section class="panel"><h2>Rekod bayaran</h2><p class="hint" id="rule"></p><form id="payment"><div class="split"><label>Amaun (RM)<input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="50.00" required maxlength="8"></label><label>Tarikh bayar<input id="date" type="date" required></label></div><label>Catatan (pilihan)<textarea id="note" rows="2" maxlength="160" placeholder="Contoh: pindahan bank"></textarea></label><button id="save" class="primary form-button" type="submit">Rekod bayaran</button></form></section>
+<p id="viewer-message" class="viewer-message" hidden>Akses semakan sahaja</p>
+<div class="actions" id="owner-actions" hidden><button type="button" id="scan" class="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 7h3v3H7zm7 0h3v3h-3zm-7 7h3v3H7zm7 0h3v3h-3z"/></svg>Semak kod QR</button></div>
+<div class="columns" id="payment-columns"><section class="panel" id="owner-panel" hidden><h2>Rekod bayaran</h2><p class="hint" id="rule"></p><form id="payment"><div class="split"><label>Amaun (RM)<input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="50.00" required maxlength="8"></label><label>Tarikh bayar<input id="date" type="date" required></label></div><label>Catatan (pilihan)<textarea id="note" rows="2" maxlength="160" placeholder="Contoh: pindahan bank"></textarea></label><button id="save" class="primary form-button" type="submit">Rekod bayaran</button></form></section>
 <section class="panel"><h2>Sejarah transaksi</h2><p class="empty" id="empty">Belum ada bayaran direkodkan.</p><ol class="ledger" id="ledger"></ol></section></div></div>
-<footer class="foot">HutangAra · v1.0.0</footer></main>
-<dialog id="qr-dialog" aria-labelledby="qr-title"><h2 id="qr-title">Scan QR</h2><p id="qr-status" class="muted" role="status">Pilih kamera atau gambar yang ada QR.</p><video id="video" class="qr-media" autoplay playsinline muted hidden></video><div class="qr-actions"><button type="button" class="primary" id="camera">Buka kamera</button><button type="button" class="soft" id="image-button">Pilih gambar</button><input type="file" id="qr-file" accept="image/*" hidden></div><output id="qr-result" class="qr-result" hidden></output><div class="qr-actions"><button type="button" class="soft" id="copy" hidden>Salin hasil</button><form method="dialog"><button class="soft">Tutup</button></form></div></dialog>
+<footer class="foot">HutangAra · v1.1.0</footer></main>
+<dialog id="qr-dialog" aria-labelledby="qr-title"><h2 id="qr-title">Semak kod QR</h2><p class="muted">Untuk bayar, imbas DuitNow QR melalui app bank atau e-wallet. Selepas bayaran berjaya, rekodkan bayaran di HutangAra.</p><p id="qr-status" class="muted" role="status">Pilih kamera atau gambar yang ada QR.</p><video id="video" class="qr-media" autoplay playsinline muted hidden></video><div class="qr-actions"><button type="button" class="primary" id="camera">Buka kamera</button><button type="button" class="soft" id="image-button">Pilih gambar</button><input type="file" id="qr-file" accept="image/*" hidden></div><output id="qr-result" class="qr-result" hidden></output><div class="qr-actions"><button type="button" class="soft" id="copy" hidden>Salin hasil</button><form method="dialog"><button class="soft">Tutup</button></form></div></dialog>
 <script>
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbzLKicqOIr_QGZlqM6mjgGMLbcdETUDnmuLVFkSRAdefvCprnV-K5hOn3RQ48bxe-Nn/exec';
@@ -41,24 +42,31 @@ const money = cents => 'RM ' + (cents / 100).toLocaleString('en-MY',{minimumFrac
 const sessionName = 'hutangara.session';
 let session = sessionStorage.getItem(sessionName) || '';
 let state, pending, busy = false;
-const errors = {AUTH:'Sesi tamat. Log masuk semula.', OWNER:'Akaun Google ini tiada akses.', GOOGLE:'Log masuk Google gagal. Cuba semula.', CONFIG:'Tetapan Google Sign-In belum lengkap.', INPUT:'Semak amaun dan tarikh bayaran.', MIN:'Bayaran mesti sekurang-kurangnya RM50.', OVER:'Amaun melebihi baki hutang.', BUSY:'Sistem sedang sibuk. Cuba semula.', DUPLICATE:'ID transaksi bertindih. Muat semula dan semak sejarah.', SERVER:'Pelayan gagal memproses permintaan.', NETWORK:'Sambungan ke Google Sheets terputus. Cuba semula.'};
+const errors = {AUTH:'Sesi tamat. Log masuk semula.', OWNER:'Akaun Google ini tiada akses.', FORBIDDEN:'Akaun ini ada akses semakan sahaja.', GOOGLE:'Log masuk Google gagal. Cuba semula.', CONFIG:'Tetapan Google Sign-In belum lengkap.', INPUT:'Semak amaun dan tarikh bayaran.', MIN:'Bayaran mesti sekurang-kurangnya RM50.', OVER:'Amaun melebihi baki hutang.', BUSY:'Sistem sedang sibuk. Cuba semula.', DUPLICATE:'ID transaksi bertindih. Muat semula dan semak sejarah.', SERVER:'Pelayan gagal memproses permintaan.', NETWORK:'Sambungan ke Google Sheets terputus. Cuba semula.'};
 function tell(message='', error=false){const el=byId('status');el.textContent=message;el.dataset.error=String(error);}
 function randomHex(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),value=>value.toString(16).padStart(2,'0')).join('');}
 function dashboardVisible(show){byId('login').hidden=show;byId('dashboard').hidden=!show;byId('logout').hidden=!show;byId('refresh').hidden=!show;}
 function clearSession(){session='';state=null;sessionStorage.removeItem(sessionName);dashboardVisible(false);byId('ledger').replaceChildren();}
 async function api(action, payload={}){
+  const activeSession = session;
   let result;
   try {
-    const response=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,session,...payload}),signal:AbortSignal.timeout(22000)});
+    const response=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,session:activeSession,...payload}),signal:AbortSignal.timeout(22000)});
     if(!response.ok) throw Error('HTTP');
     result=await response.json();
   } catch (_) { throw Error('NETWORK'); }
-  if(!result.ok){if(result.code==='AUTH')clearSession();throw Error(result.code||'SERVER');}
+  if(!result.ok){if(result.code==='AUTH' && session===activeSession)clearSession();throw Error(result.code||'SERVER');}
   return result;
 }
 function report(error, suffix=''){tell((errors[error.message]||errors.SERVER)+suffix,true);}
 function render(record){
   state=record;
+  // The previous API supported owner sessions only and returned no role.
+  const canRecord=record.role==='owner'||record.role===undefined;
+  byId('viewer-message').hidden=canRecord;
+  byId('owner-actions').hidden=!canRecord;
+  byId('owner-panel').hidden=!canRecord;
+  byId('payment-columns').dataset.viewer=String(!canRecord);
   const percentage=record.total ? (record.paid / record.total)*100 : 0;
   byId('balance').textContent=money(record.balance);
   byId('paid').textContent=money(record.paid);
@@ -67,8 +75,8 @@ function render(record){
   byId('percent').textContent=percentage.toLocaleString('ms-MY',{maximumFractionDigits:1})+'%';
   byId('bar').style.width=percentage+'%';
   byId('progress').setAttribute('aria-valuenow',String(Math.round(percentage)));
-  byId('rule').textContent=record.balance===0?'Hutang sudah selesai.':record.balance<record.minimum?'Baki akhir boleh dibayar penuh sebanyak '+money(record.balance)+'.':'Minimum '+money(record.minimum)+' setiap bayaran.';
-  byId('payment').hidden=record.balance===0;
+  if(canRecord) byId('rule').textContent=record.balance===0?'Hutang sudah selesai.':record.balance<record.minimum?'Baki akhir boleh dibayar penuh sebanyak '+money(record.balance)+'.':'Minimum '+money(record.minimum)+' setiap bayaran.';
+  byId('payment').hidden=!canRecord||record.balance===0;
   byId('empty').hidden=record.payments.length!==0;
   byId('ledger').replaceChildren(...record.payments.map(row=>{
     const li=document.createElement('li'), details=document.createElement('div'), date=document.createElement('span'), amount=document.createElement('strong');
@@ -79,7 +87,19 @@ function render(record){
   }));
   dashboardVisible(true);
 }
-async function sync(){byId('refresh').disabled=true;tell('Menyemak rekod dalam Google Sheets…');try{render(await api('read'));tell();}catch(error){report(error);}finally{byId('refresh').disabled=false;}}
+async function sync(){
+  const activeSession=session;
+  byId('refresh').disabled=true;
+  tell('Menyemak rekod dalam Google Sheets…');
+  try{
+    const record=await api('read');
+    if(session===activeSession){render(record);tell();}
+  }catch(error){
+    if(session===activeSession || (error.message==='AUTH' && !session))report(error);
+  }finally{
+    byId('refresh').disabled=false;
+  }
+}
 async function signIn(){
   byId('signin').disabled=true;tell('Membuka log masuk Google…');
   try{
@@ -107,7 +127,7 @@ byId('signin').addEventListener('click',signIn);
 byId('refresh').addEventListener('click',sync);
 byId('logout').addEventListener('click',async()=>{if(busy)return;const logout=api('logout');clearSession();pending=null;byId('payment').reset();byId('date').value=today();tell('Dah log keluar.');try{await logout;}catch(_){} });
 byId('payment').addEventListener('submit',async event=>{
-  event.preventDefault();if(busy||!state)return;
+  event.preventDefault();if(busy||!state||(state.role!==undefined && state.role!=='owner'))return;
   const raw=byId('amount').value.trim().replace(',','.');
   const parts=raw.match(/^(\d{1,4})(?:\.(\d{1,2}))?$/);
   if(!parts){report(Error('INPUT'));return;}
@@ -133,7 +153,7 @@ function qrDecoder(){
 }
 function stopCamera(){cameraTicket++;clearTimeout(frameTimer);if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;video.srcObject=null;video.hidden=true;}
 function scanImage(image,width,height){const ratio=Math.min(1,960/Math.max(width,height));canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));context.drawImage(image,0,0,canvas.width,canvas.height);const {data}=context.getImageData(0,0,canvas.width,canvas.height);return window.jsQR(data,canvas.width,canvas.height,{inversionAttempts:'attemptBoth'});}
-function showQr(result){stopCamera();const output=byId('qr-result');output.textContent=result.data;output.hidden=false;byId('copy').hidden=false;qrStatus('Kod QR berjaya dibaca.');}
+function showQr(result){stopCamera();const output=byId('qr-result');output.textContent=result.data;output.hidden=false;byId('copy').hidden=false;qrStatus('Kod QR berjaya dibaca. Untuk bayar, imbas kod ini dalam app bank atau e-wallet.');}
 byId('scan').addEventListener('click',()=>{byId('qr-result').hidden=true;byId('copy').hidden=true;qrStatus('Pilih kamera atau gambar yang ada QR.');dialog.showModal();});
 dialog.addEventListener('close',stopCamera);
 byId('camera').addEventListener('click',async()=>{
