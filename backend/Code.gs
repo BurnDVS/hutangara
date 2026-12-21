@@ -1,5 +1,8 @@
 const TOTAL = 300000;
 const MINIMUM = 5000;
+const RECEIPT_LIMIT = 3 * 1024 * 1024;
+const RECEIPT_COLUMN = 6;
+const RECEIPT_TYPES = {'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png'};
 const REDIRECT_URI = 'https://burndvs.github.io/hutangara/';
 const ZONE = 'Asia/Kuala_Lumpur';
 const HEADERS = ['ID', 'Tarikh Bayaran', 'Amaun (RM)', 'Catatan', 'Direkod Pada'];
@@ -15,13 +18,13 @@ function setupHutangAra() {
 }
 
 function doGet() {
-  return json_({ok: true, service: 'HutangAra', api: 3});
+  return json_({ok: true, service: 'HutangAra', api: 4});
 }
 
 function doPost(e) {
   try {
     const body = e && e.postData && e.postData.contents;
-    if (!body || body.length > 2048) return json_({ok: false, code: 'INPUT'});
+    if (!body || body.length > 2048 + RECEIPT_LIMIT * 4 / 3) return json_({ok: false, code: 'INPUT'});
     let request;
     try { request = JSON.parse(body); } catch (_) { return json_({ok: false, code: 'INPUT'}); }
     const props = PropertiesService.getScriptProperties();
@@ -33,38 +36,59 @@ function doPost(e) {
       CacheService.getScriptCache().remove('session:' + request.session);
       return json_({ok: true});
     }
-    if (request.action !== 'read' && request.action !== 'record') {
+    if (request.action !== 'read' && request.action !== 'record' && request.action !== 'receipt') {
       return json_({ok: false, code: 'INPUT'});
     }
     if (request.action === 'record' && role !== 'owner') {
       return json_({ok: false, code: 'FORBIDDEN'});
     }
+    const folderId = props.getProperty('RECEIPT_FOLDER_ID');
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(5000)) return json_({ok: false, code: 'BUSY'});
     try {
       const tab = ledger_(SpreadsheetApp.openById(props.getProperty('SPREADSHEET_ID')));
       const state = state_(tab);
+      if (request.action === 'receipt') return json_(readReceipt_(folderId, state, request.receiptId));
       if (role === 'viewer') {
         const {total, paid, balance, payments} = state;
-        return json_({ok: true, role, total, paid, balance, payments: payments.map(({date, cents}) => ({date, cents}))});
+        return json_({ok: true, role, total, paid, balance, payments: payments.map(({date, cents, receiptId}) => ({date, cents, receiptId}))});
       }
       state.role = role;
+      state.receiptUploads = Boolean(folderId);
       if (request.action === 'read') return json_(state);
       const candidate = payment_(request);
       if (!candidate) return json_({ok: false, code: 'INPUT'});
       const existing = state.payments.find(row => row.id === candidate.id);
       if (existing) {
-        const same = existing.cents === candidate.cents && existing.date === candidate.date && existing.note === candidate.note;
+        const same = existing.cents === candidate.cents && existing.date === candidate.date && existing.note === candidate.note && Boolean(existing.receiptId) === Boolean(request.receipt);
         return json_(same ? state : {ok: false, code: 'DUPLICATE'});
       }
       const error = amountError_(candidate.cents, state.balance);
       if (error) return json_({ok: false, code: error});
-      const now = new Date();
+      let receiptId = '';
+      if (request.receipt !== undefined) {
+        const proof = receiptProof_(request.receipt);
+        if (!proof) return json_({ok: false, code: 'RECEIPT_FILE'});
+        const folder = receiptFolder_(folderId);
+        if (!folder) return json_({ok: false, code: 'RECEIPT_FOLDER'});
+        const receiptHeader = tab.getRange(1, RECEIPT_COLUMN);
+        if (receiptHeader.getValue() === '') receiptHeader.setValue('ID Bukti Pindahan');
+        if (receiptHeader.getValue() !== 'ID Bukti Pindahan') {
+          return json_({ok: false, code: 'RECEIPT_FOLDER'});
+        }
+        const name = 'HutangAra-' + candidate.id + '.' + proof.extension;
+        const previouslyUploaded = folder.getFilesByName(name);
+        const file = previouslyUploaded.hasNext()
+          ? previouslyUploaded.next()
+          : folder.createFile(Utilities.newBlob(proof.bytes, proof.mime, name));
+        receiptId = file.getId();
+      }
       const next = tab.getLastRow() + 1;
-      const values = [candidate.id, candidate.date, candidate.cents / 100, candidate.note ? "'" + candidate.note : '', now];
-      tab.getRange(next, 1, 1, HEADERS.length).setValues([values]);
+      const values = [candidate.id, candidate.date, candidate.cents / 100, candidate.note ? "'" + candidate.note : '', new Date()];
+      if (receiptId) values.push(receiptId);
+      tab.getRange(next, 1, 1, values.length).setValues([values]);
       SpreadsheetApp.flush();
-      return json_(state_(tab));
+      return json_({...state_(tab), role, receiptUploads: Boolean(folderId)});
     } finally {
       lock.releaseLock();
     }
@@ -145,21 +169,71 @@ function ledger_(sheet) {
 
 function state_(tab) {
   const count = tab.getLastRow() - 1;
-  const rows = count ? tab.getRange(2, 1, count, HEADERS.length).getValues() : [];
+  const hasReceipts = tab.getRange(1, RECEIPT_COLUMN).getValue() === 'ID Bukti Pindahan';
+  const rows = count ? tab.getRange(2, 1, count, hasReceipts ? RECEIPT_COLUMN : HEADERS.length).getValues() : [];
   const payments = [];
   const ids = new Set();
   let paid = 0;
-  for (const [id, date, amount, note, recorded] of rows) {
-    if ([id, date, amount, note, recorded].every(value => value === '')) continue;
+  for (const [id, date, amount, note, recorded, receiptId = ''] of rows) {
+    if ([id, date, amount, note, recorded, receiptId].every(value => value === '')) continue;
     const cents = Math.round(amount * 100);
     if (!id || ids.has(id) || !date || typeof amount !== 'number' || amountError_(cents, TOTAL - paid)) {
       throw new Error('Rekod transaksi tidak sah. Semak jadual transaksi.');
     }
     ids.add(id);
     paid += cents;
-    payments.push({id, date: date instanceof Date ? Utilities.formatDate(date, ZONE, 'yyyy-MM-dd') : String(date), cents, note: String(note)});
+    payments.push({id, date: date instanceof Date ? Utilities.formatDate(date, ZONE, 'yyyy-MM-dd') : String(date), cents, note: String(note), ...(receiptId ? {receiptId: String(receiptId)} : {})});
   }
   return {ok: true, total: TOTAL, minimum: MINIMUM, paid, balance: TOTAL - paid, payments: payments.reverse()};
+}
+
+function receiptFolder_(folderId) {
+  if (!folderId) return null;
+  const folder = DriveApp.getFolderById(folderId);
+  if (folder.isTrashed() || folder.getSharingAccess() !== DriveApp.Access.PRIVATE) return null;
+  const owner = email_(folder.getOwner().getEmail());
+  const members = folder.getEditors().concat(folder.getViewers());
+  return owner && members.every(user => email_(user.getEmail()) === owner) ? folder : null;
+}
+
+function checkReceiptFolder() {
+  const folderId = PropertiesService.getScriptProperties().getProperty('RECEIPT_FOLDER_ID');
+  if (!receiptFolder_(folderId)) throw new Error('Folder bukti pindahan belum tersedia atau tidak private.');
+  console.log('Folder bukti pindahan sedia.');
+}
+
+function receiptProof_(receipt) {
+  if (!receipt || !Object.prototype.hasOwnProperty.call(RECEIPT_TYPES, receipt.mime)) return null;
+  if (typeof receipt.data !== 'string' || !receipt.data || receipt.data.length > RECEIPT_LIMIT * 4 / 3) return null;
+  let bytes;
+  try { bytes = Utilities.base64Decode(receipt.data); } catch (_) { return null; }
+  if (bytes.length > RECEIPT_LIMIT) return null;
+  const signatures = {
+    'application/pdf': [37, 80, 68, 70, 45],
+    'image/jpeg': [255, 216, 255],
+    'image/png': [137, 80, 78, 71, 13, 10, 26, 10]
+  };
+  if (!signatures[receipt.mime].every((byte, index) => (bytes[index] & 255) === byte)) return null;
+  return {bytes, mime: receipt.mime, extension: RECEIPT_TYPES[receipt.mime]};
+}
+
+function readReceipt_(folderId, state, receiptId) {
+  if (typeof receiptId !== 'string' || !receiptId || !state.payments.some(payment => payment.receiptId === receiptId)) {
+    return {ok: false, code: 'RECEIPT_MISSING'};
+  }
+  const folder = receiptFolder_(folderId);
+  if (!folder) return {ok: false, code: 'RECEIPT_FOLDER'};
+  const file = DriveApp.getFileById(receiptId);
+  const parents = file.getParents();
+  let inFolder = false;
+  while (parents.hasNext()) {
+    if (parents.next().getId() === folderId) inFolder = true;
+  }
+  const mime = file.getMimeType();
+  if (!inFolder || file.isTrashed() || !Object.prototype.hasOwnProperty.call(RECEIPT_TYPES, mime) || file.getSize() > RECEIPT_LIMIT) {
+    return {ok: false, code: 'RECEIPT_MISSING'};
+  }
+  return {ok: true, mime, extension: RECEIPT_TYPES[mime], data: Utilities.base64Encode(file.getBlob().getBytes())};
 }
 
 function payment_(value) {
