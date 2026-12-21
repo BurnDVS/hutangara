@@ -25,9 +25,9 @@
 <section class="hero" aria-labelledby="balance-title"><h1 id="balance-title">Baki hutang</h1><strong id="balance">—</strong><div class="progress" role="progressbar" aria-label="Kemajuan bayaran" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="bar" id="bar"></div></div><div class="progressline"><span>Kemajuan bayaran</span><strong id="percent">—</strong></div></section>
 <section class="meters" aria-label="Ringkasan bayaran"><div class="tile"><span>Jumlah dibayar</span><strong id="paid">—</strong></div><div class="tile"><span>Hutang asal</span><strong id="total">—</strong></div><div class="tile"><span>Bilangan bayaran</span><strong id="count">—</strong></div></section>
 <p id="viewer-message" class="viewer-message" hidden>Akses semakan sahaja</p>
-<div class="columns" id="payment-columns"><section class="panel" id="owner-panel" hidden><h2>Rekod bayaran</h2><p class="hint" id="rule"></p><form id="payment"><div class="split"><label>Amaun (RM)<input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="50.00" required maxlength="8"></label><label>Tarikh bayar<input id="date" type="date" required></label></div><label>Catatan (pilihan)<textarea id="note" rows="2" maxlength="160" placeholder="Contoh: pindahan bank"></textarea></label><button id="save" class="primary form-button" type="submit">Rekod bayaran</button></form></section>
+<div class="columns" id="payment-columns"><section class="panel" id="owner-panel" hidden><h2>Rekod bayaran</h2><p class="hint" id="rule"></p><form id="payment"><div class="split"><label>Amaun (RM)<input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="50.00" required maxlength="8"></label><label>Tarikh bayar<input id="date" type="date" required></label></div><label>Catatan (pilihan)<textarea id="note" rows="2" maxlength="160" placeholder="Contoh: pindahan bank"></textarea></label><label id="receipt-field" hidden>Bukti pindahan (pilihan)<input id="receipt" type="file" accept="application/pdf,image/jpeg,image/png" aria-describedby="receipt-hint"><small class="muted" id="receipt-hint">PDF, JPG atau PNG. Maksimum 3 MB.</small></label><button id="save" class="primary form-button" type="submit">Rekod bayaran</button></form></section>
 <section class="panel"><h2>Sejarah transaksi</h2><p class="empty" id="empty">Belum ada bayaran direkodkan.</p><ol class="ledger" id="ledger"></ol></section></div></div>
-<footer class="foot">HutangAra · v1.1.0</footer></main>
+<footer class="foot">HutangAra · v1.2.0</footer></main>
 <script>
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbzLKicqOIr_QGZlqM6mjgGMLbcdETUDnmuLVFkSRAdefvCprnV-K5hOn3RQ48bxe-Nn/exec';
@@ -39,7 +39,7 @@ const money = cents => 'RM ' + (cents / 100).toLocaleString('en-MY',{minimumFrac
 const sessionName = 'hutangara.session';
 let session = sessionStorage.getItem(sessionName) || '';
 let state, pending, busy = false;
-const errors = {AUTH:'Sesi tamat. Log masuk semula.', OWNER:'Akaun Google ini tiada akses.', FORBIDDEN:'Akaun ini ada akses semakan sahaja.', GOOGLE:'Log masuk Google gagal. Cuba semula.', CONFIG:'Tetapan Google Sign-In belum lengkap.', INPUT:'Semak amaun dan tarikh bayaran.', MIN:'Bayaran mesti sekurang-kurangnya RM50.', OVER:'Amaun melebihi baki hutang.', BUSY:'Sistem sedang sibuk. Cuba semula.', DUPLICATE:'ID transaksi bertindih. Muat semula dan semak sejarah.', SERVER:'Pelayan gagal memproses permintaan.', NETWORK:'Sambungan ke Google Sheets terputus. Cuba semula.'};
+const errors = {AUTH:'Sesi tamat. Log masuk semula.', OWNER:'Akaun Google ini tiada akses.', FORBIDDEN:'Akaun ini ada akses semakan sahaja.', GOOGLE:'Log masuk Google gagal. Cuba semula.', CONFIG:'Tetapan Google Sign-In belum lengkap.', INPUT:'Semak amaun dan tarikh bayaran.', MIN:'Bayaran mesti sekurang-kurangnya RM50.', OVER:'Amaun melebihi baki hutang.', BUSY:'Sistem sedang sibuk. Cuba semula.', DUPLICATE:'ID transaksi bertindih. Muat semula dan semak sejarah.', SERVER:'Pelayan gagal memproses permintaan.', NETWORK:'Sambungan ke Google Sheets terputus. Cuba semula.', RECEIPT_FILE:'Pilih PDF, JPG atau PNG yang sah dan tidak melebihi 3 MB.', RECEIPT_FOLDER:'Folder bukti pindahan tidak tersedia.', RECEIPT_MISSING:'Bukti pindahan tidak dijumpai.'};
 function tell(message='', error=false){const el=byId('status');el.textContent=message;el.dataset.error=String(error);}
 function randomHex(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),value=>value.toString(16).padStart(2,'0')).join('');}
 function dashboardVisible(show){byId('login').hidden=show;byId('dashboard').hidden=!show;byId('logout').hidden=!show;byId('refresh').hidden=!show;}
@@ -62,6 +62,7 @@ function render(record){
   const canRecord=record.role==='owner'||record.role===undefined;
   byId('viewer-message').hidden=canRecord;
   byId('owner-panel').hidden=!canRecord;
+  byId('receipt-field').hidden=!canRecord||!record.receiptUploads;
   byId('payment-columns').dataset.viewer=String(!canRecord);
   const percentage=record.total ? (record.paid / record.total)*100 : 0;
   byId('balance').textContent=money(record.balance);
@@ -79,6 +80,14 @@ function render(record){
     date.textContent=new Intl.DateTimeFormat('ms-MY',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(row.date+'T00:00:00Z'));
     amount.textContent=money(row.cents);details.append(date);
     if(row.note){const note=document.createElement('small');note.className='note muted';note.textContent=row.note;details.append(note);}
+    if(row.receiptId){
+      const download=document.createElement('button');
+      download.type='button';
+      download.className='soft note';
+      download.textContent='Muat turun bukti';
+      download.addEventListener('click',()=>downloadReceipt(row.receiptId,download));
+      details.append(download);
+    }
     li.append(details,amount);return li;
   }));
   dashboardVisible(true);
@@ -95,6 +104,30 @@ async function sync(){
   }finally{
     byId('refresh').disabled=false;
   }
+}
+function receiptData(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(Error('RECEIPT_FILE'));
+    reader.onload=()=>resolve({mime:file.type,data:reader.result.split(',')[1]});
+    reader.readAsDataURL(file);
+  });
+}
+async function downloadReceipt(receiptId,button){
+  button.disabled=true;
+  const activeSession=session;
+  try{
+    const result=await api('receipt',{receiptId});
+    if(session!==activeSession)return;
+    const bytes=Uint8Array.from(atob(result.data),value=>value.charCodeAt(0));
+    const url=URL.createObjectURL(new Blob([bytes],{type:result.mime}));
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='Bukti-pindahan.'+result.extension;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(error){if(session===activeSession||!session)report(error);}
+  finally{button.disabled=false;}
 }
 async function signIn(){
   byId('signin').disabled=true;tell('Membuka log masuk Google…');
@@ -130,12 +163,22 @@ byId('payment').addEventListener('submit',async event=>{
   const cents=Number(parts[1])*100+Number((parts[2]||'').padEnd(2,'0'));
   const date=byId('date').value,note=byId('note').value.trim();
   if(!cents||!date||date>today()||/[\u0000-\u001f\u007f]/.test(note)){report(Error('INPUT'));return;}
-  if(pending && (pending.cents!==cents||pending.date!==date||pending.note!==note)){tell('Ulang simpan dengan butiran asal untuk semak rekod terdahulu.',true);return;}
+  const file=byId('receipt').files[0];
+  if(file&&(!state.receiptUploads||file.size===0||file.size>3*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(file.type))){report(Error('RECEIPT_FILE'));return;}
+  if(pending && (pending.cents!==cents||pending.date!==date||pending.note!==note||pending.file!==file)){tell('Ulang simpan dengan butiran asal untuk semak rekod terdahulu.',true);return;}
   if(!pending&&cents>state.balance){report(Error('OVER'));return;}
   if(!pending&&cents<state.minimum&&cents!==state.balance){report(Error('MIN'));return;}
-  pending=pending||{id:crypto.randomUUID(),cents,date,note};
+  pending=pending||{id:crypto.randomUUID(),cents,date,note,file};
   busy=true;byId('save').disabled=true;byId('refresh').disabled=true;byId('logout').disabled=true;tell('Menyimpan bayaran…');
-  try{render(await api('record',pending));pending=null;byId('payment').reset();byId('date').value=today();tell('Bayaran '+money(cents)+' dah direkodkan.');}
+  try{
+    const {file,...payment}=pending;
+    if(file) payment.receipt=await receiptData(file);
+    render(await api('record',payment));
+    pending=null;
+    byId('payment').reset();
+    byId('date').value=today();
+    tell('Bayaran '+money(cents)+' dah direkodkan.');
+  }
   catch(error){const uncertain=['NETWORK','BUSY','SERVER'].includes(error.message);if(!uncertain)pending=null;report(error,uncertain?' Tekan Rekod bayaran semula dengan butiran yang sama.':'');}
   finally{busy=false;byId('save').disabled=false;byId('refresh').disabled=false;byId('logout').disabled=false;}
 });

@@ -1,4 +1,4 @@
-const CACHE = 'hutangara-shell-v2';
+const CACHE = 'hutangara-shell-v3';
 const SHELL = ['./', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
