@@ -15,6 +15,23 @@
 .soft,.primary,.light{border:0;font-weight:760;border-radius:16px;padding:11px 16px;transition:transform .15s,box-shadow .15s}.soft{background:#fff9;color:#46276c;box-shadow:0 4px 10px #5c3a7e18,inset 0 1px #fff}.primary{color:#fff;background:linear-gradient(145deg,#8457d0,#542ea1);box-shadow:0 8px 14px #56349c42,inset 0 2px 2px #e7ceff5c,inset 0 -4px 5px #2d126b44}.light{background:#fff;color:#342043;box-shadow:0 8px 16px #38205f32}.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:36px;padding:clamp(25px,5vw,54px);color:#fff;background:linear-gradient(133deg,#35204e 8%,#57338c 64%,#7952b0);box-shadow:0 21px 44px #6c4d9a3c,inset 0 2px 4px #f3d8ff55,inset 0 -5px 9px #2a164d66}.hero:after{content:'';position:absolute;z-index:-1;right:clamp(-85px,2vw,22px);top:-44px;width:clamp(160px,31vw,320px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 31% 25%,#d4b7ff 0,#aa7ae1 35%,#7954c4 66%,#4f2b8c 93%);box-shadow:inset -9px -12px 24px #3c256b63,0 22px 43px #21103761;opacity:.73}.hero h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.07;letter-spacing:-.06em;margin:0 0 .5rem;max-width:14ch}.hero p{color:#f4e9ff;margin:.4rem 0 1rem}.hero #balance{font-size:clamp(2.25rem,7vw,4.5rem);font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums;line-height:1.04;display:block;margin:.15rem 0 1.45rem}.progress{height:14px;background:#27124583;border-radius:24px;overflow:hidden;box-shadow:inset 0 3px 5px #18082b63}.bar{height:100%;width:0;border-radius:24px;background:linear-gradient(90deg,#a9e9d2,#def8cf);transition:width .45s ease}.progressline{display:flex;justify-content:space-between;gap:12px;margin-top:9px;color:#f4e9ff;font-size:.9rem}.status{font-size:.93rem;font-weight:650;margin:15px 4px;color:#563687;min-height:1.35em}.status[data-error=true]{color:#9a2945}
 .meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.tile,.panel{background:var(--paper);border:1px solid var(--edge);border-radius:26px;box-shadow:var(--raise)}.tile{padding:18px 19px}.tile:nth-child(1){background:#e0f5ed}.tile:nth-child(2){background:#f6e6fd}.tile:nth-child(3){background:#ffe8dd}.tile span{display:block;color:var(--muted);font-size:.88rem;font-weight:650}.tile strong{font-size:clamp(1.05rem,2.6vw,1.55rem);display:block;margin-top:5px;letter-spacing:-.035em;overflow-wrap:anywhere}.columns{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(300px,1.2fr);gap:17px;align-items:start;margin-top:17px}.panel{padding:clamp(16px,3vw,25px)}h2{margin:0 0 15px;font-size:1.32rem;letter-spacing:-.025em}.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:.88rem;font-weight:700;margin-bottom:13px;min-width:0}input,textarea{display:block;width:100%;margin:7px 0 0;padding:10px 11px;border:1px solid #ded2e8;border-radius:12px;background:#fffaff;color:var(--ink);box-shadow:inset 0 2px 4px #72558213;min-width:0}textarea{resize:vertical;font-family:inherit}.hint,.muted{color:var(--muted);font-size:.88rem}.hint{margin:0 0 12px}.form-button{width:100%}.ledger{margin:0;padding:0;list-style:none}.ledger li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid #eae0ef}.ledger .note{display:block;margin-top:4px;overflow-wrap:anywhere}.ledger strong{color:#4f2b89}.empty{margin:0;color:var(--muted);padding:8px 0}.foot{text-align:center;color:var(--muted);font-size:.82rem;margin:25px 0 0}.login{margin-top:40px}.viewer-message{margin:18px 0 0;color:var(--muted);font-weight:650}.columns[data-viewer=true]{grid-template-columns:1fr}.login .light{display:inline-flex;align-items:center;gap:11px;margin-top:5px}.g{font:bold 1.15rem system-ui;color:#4285f4}
 @media(max-width:670px){.columns{grid-template-columns:1fr}.tile{padding:13px 9px}.top{margin-bottom:17px}.shell{padding-top:15px}.hero{border-radius:28px}.hero:after{right:-62px;top:-28px}.meters{gap:8px}.brand{font-size:1.26rem}.mark{width:37px;height:37px}.tools .soft{padding:9px 10px;font-size:.84rem}.login{margin-top:17px}}@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
+
+.payment-popup{width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);border:1px solid #fff;border-radius:34px;padding:clamp(24px,6vw,38px);background:radial-gradient(ellipse at top,#fff 0,transparent 66%),linear-gradient(155deg,#fbdfff,#eee7ff 60%,#fcf5ff);color:var(--ink);text-align:center;box-shadow:0 25px 75px #2a18585e,inset 0 3px 5px #fff,inset 0 -6px 12px #9b6baf22}
+.payment-popup[open]{animation:payment-pop .32s cubic-bezier(.2,.75,.25,1.22) both}
+.payment-popup::backdrop{background:#26183b91;backdrop-filter:blur(5px)}
+.payment-popup h2{margin:0 0 9px;font-size:clamp(1.4rem,5vw,1.86rem);outline:none}
+.payment-popup p{margin:0 auto;color:var(--muted);max-width:34ch;line-height:1.5}
+.payment-popup .primary{min-width:124px;margin-top:20px}
+.payment-figure{height:106px;position:relative;display:grid;place-items:center;margin-bottom:16px}
+.payment-mark{display:grid;place-items:center;width:76px;height:76px;border-radius:28px;background:linear-gradient(150deg,#e6befb,#ad83e7 63%,#7044b7);color:#381959;font-size:2rem;font-weight:900;box-shadow:0 13px 18px #65429949,inset 0 3px 4px #fff9,inset 0 -7px 9px #56348c57;z-index:1}
+.payment-ring{position:absolute;width:103px;height:103px;border:3px solid #b49bd35e;border-right-color:#8758cc;border-top-color:#b28aee;border-radius:50%;animation:payment-orbit 1.15s linear infinite}
+.payment-popup[data-phase=loading] .payment-mark{animation:payment-float 1.25s ease-in-out infinite}
+.payment-popup[data-phase=success] .payment-mark{background:linear-gradient(150deg,#eaffed,#a3e6bf 62%,#65b690);color:#17533c;box-shadow:0 13px 18px #4d9c6940,inset 0 3px 4px #fff9,inset 0 -7px 9px #46836f44;animation:payment-pop .32s cubic-bezier(.2,.75,.25,1.22) both}
+.payment-popup[data-phase=error] .payment-mark{background:linear-gradient(150deg,#ffebe6,#f6b6bb 63%,#df869d);color:#792748;box-shadow:0 13px 18px #b74d7840,inset 0 3px 4px #fff9,inset 0 -7px 9px #963c6344}
+.payment-amount{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:999px;background:#fffc;color:#4e2f7d;font-size:1.1rem;font-weight:800;box-shadow:inset 0 2px 3px #55378512}
+@keyframes payment-orbit{to{transform:rotate(1turn)}}
+@keyframes payment-float{50%{transform:translateY(-5px)}}
+@keyframes payment-pop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 </style>
 </head>
 <body><main class="shell">
@@ -27,7 +44,17 @@
 <p id="viewer-message" class="viewer-message" hidden>Akses semakan sahaja</p>
 <div class="columns" id="payment-columns"><section class="panel" id="owner-panel" hidden><h2>Rekod bayaran</h2><p class="hint" id="rule"></p><form id="payment"><div class="split"><label>Amaun (RM)<input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="50.00" required maxlength="8"></label><label>Tarikh bayar<input id="date" type="date" required></label></div><label>Catatan (pilihan)<textarea id="note" rows="2" maxlength="160" placeholder="Contoh: pindahan bank"></textarea></label><label id="receipt-field" hidden>Bukti pindahan (pilihan)<input id="receipt" type="file" accept="application/pdf,image/jpeg,image/png" aria-describedby="receipt-hint"><small class="muted" id="receipt-hint">PDF, JPG atau PNG. Maksimum 3 MB.</small></label><button id="save" class="primary form-button" type="submit">Rekod bayaran</button></form></section>
 <section class="panel"><h2>Sejarah transaksi</h2><p class="empty" id="empty">Belum ada bayaran direkodkan.</p><ol class="ledger" id="ledger"></ol></section></div></div>
-<footer class="foot">HutangAra · v1.2.0</footer></main>
+<footer class="foot">HutangAra · v1.3.0</footer></main>
+<dialog class="payment-popup" id="payment-popup" aria-labelledby="payment-popup-title" aria-describedby="payment-popup-detail">
+  <div class="payment-figure" aria-hidden="true">
+    <span id="payment-ring" class="payment-ring" hidden></span>
+    <span class="payment-mark" id="payment-mark"></span>
+  </div>
+  <h2 id="payment-popup-title" tabindex="-1"></h2>
+  <p id="payment-popup-detail"></p>
+  <strong class="payment-amount" id="payment-popup-amount" hidden></strong>
+  <div><button type="button" class="primary" id="payment-popup-close" hidden>OK</button></div>
+</dialog>
 <script>
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbzLKicqOIr_QGZlqM6mjgGMLbcdETUDnmuLVFkSRAdefvCprnV-K5hOn3RQ48bxe-Nn/exec';
@@ -38,9 +65,33 @@ const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Kuala_Lumpu
 const money = cents => 'RM ' + (cents / 100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sessionName = 'hutangara.session';
 let session = sessionStorage.getItem(sessionName) || '';
-let state, pending, busy = false;
+let state, pending, busy = false, ledgerRevision = 0;
 const errors = {AUTH:'Sesi tamat. Log masuk semula.', OWNER:'Akaun Google ini tiada akses.', FORBIDDEN:'Akaun ini ada akses semakan sahaja.', GOOGLE:'Log masuk Google gagal. Cuba semula.', CONFIG:'Tetapan Google Sign-In belum lengkap.', INPUT:'Semak amaun dan tarikh bayaran.', MIN:'Bayaran mesti sekurang-kurangnya RM50.', OVER:'Amaun melebihi baki hutang.', BUSY:'Sistem sedang sibuk. Cuba semula.', DUPLICATE:'ID transaksi bertindih. Muat semula dan semak sejarah.', SERVER:'Pelayan gagal memproses permintaan.', NETWORK:'Sambungan ke Google Sheets terputus. Cuba semula.', RECEIPT_FILE:'Pilih PDF, JPG atau PNG yang sah dan tidak melebihi 3 MB.', RECEIPT_FOLDER:'Folder bukti pindahan tidak tersedia.', RECEIPT_MISSING:'Bukti pindahan tidak dijumpai.'};
 function tell(message='', error=false){const el=byId('status');el.textContent=message;el.dataset.error=String(error);}
+const paymentPopup=byId('payment-popup');
+const popupClose=byId('payment-popup-close');
+function showPaymentPopup(phase,title,detail,cents){
+  const loading=phase==='loading';
+  const heading=byId('payment-popup-title');
+  const amount=byId('payment-popup-amount');
+  paymentPopup.dataset.phase=phase;
+  byId('payment-mark').textContent={loading:'RM',success:'✓',error:'!'}[phase];
+  byId('payment-ring').hidden=!loading;
+  heading.textContent=title;
+  byId('payment-popup-detail').textContent=detail;
+  amount.hidden=cents===undefined;
+  amount.textContent=cents===undefined?'':money(cents);
+  popupClose.hidden=loading;
+  if(!paymentPopup.open)paymentPopup.showModal();
+  (loading?heading:popupClose).focus();
+}
+function paymentError(error,suffix=''){
+  showPaymentPopup('error','Rekod bayaran belum disahkan',(errors[error.message]||errors.SERVER)+suffix);
+}
+paymentPopup.addEventListener('cancel',event=>{
+  if(busy)event.preventDefault();
+});
+popupClose.addEventListener('click',()=>paymentPopup.close());
 function randomHex(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),value=>value.toString(16).padStart(2,'0')).join('');}
 function dashboardVisible(show){byId('login').hidden=show;byId('dashboard').hidden=!show;byId('logout').hidden=!show;byId('refresh').hidden=!show;}
 function clearSession(){session='';state=null;sessionStorage.removeItem(sessionName);dashboardVisible(false);byId('ledger').replaceChildren();}
@@ -92,17 +143,19 @@ function render(record){
   }));
   dashboardVisible(true);
 }
-async function sync(){
+async function sync(silent=false){
+  if(busy||byId('refresh').disabled)return;
   const activeSession=session;
+  const revision=ledgerRevision;
   byId('refresh').disabled=true;
-  tell('Menyemak rekod dalam Google Sheets…');
+  if(!silent)tell('Menyemak rekod dalam Google Sheets…');
   try{
     const record=await api('read');
-    if(session===activeSession){render(record);tell();}
+    if(session===activeSession&&revision===ledgerRevision){render(record);if(!silent)tell();}
   }catch(error){
-    if(session===activeSession || (error.message==='AUTH' && !session))report(error);
+    if(revision===ledgerRevision&&(session===activeSession||(error.message==='AUTH'&&!session))&&(!silent||error.message==='AUTH'))report(error);
   }finally{
-    byId('refresh').disabled=false;
+    if(!busy)byId('refresh').disabled=false;
   }
 }
 function receiptData(file){
@@ -153,23 +206,36 @@ async function init(){
   if(session)await sync();
 }
 byId('signin').addEventListener('click',signIn);
-byId('refresh').addEventListener('click',sync);
+byId('refresh').addEventListener('click',()=>sync());
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&session&&state&&!paymentPopup.open)sync(true);
+});
 byId('logout').addEventListener('click',async()=>{if(busy)return;const logout=api('logout');clearSession();pending=null;byId('payment').reset();byId('date').value=today();tell('Dah log keluar.');try{await logout;}catch(_){} });
+byId('payment').addEventListener('invalid',event=>{
+  event.preventDefault();
+  if(!paymentPopup.open)paymentError(Error('INPUT'));
+},true);
 byId('payment').addEventListener('submit',async event=>{
   event.preventDefault();if(busy||!state||(state.role!==undefined && state.role!=='owner'))return;
   const raw=byId('amount').value.trim().replace(',','.');
   const parts=raw.match(/^(\d{1,4})(?:\.(\d{1,2}))?$/);
-  if(!parts){report(Error('INPUT'));return;}
+  if(!parts){paymentError(Error('INPUT'));return;}
   const cents=Number(parts[1])*100+Number((parts[2]||'').padEnd(2,'0'));
   const date=byId('date').value,note=byId('note').value.trim();
-  if(!cents||!date||date>today()||/[\u0000-\u001f\u007f]/.test(note)){report(Error('INPUT'));return;}
+  if(!cents||!date||date>today()||/[\u0000-\u001f\u007f]/.test(note)){paymentError(Error('INPUT'));return;}
   const file=byId('receipt').files[0];
-  if(file&&(!state.receiptUploads||file.size===0||file.size>3*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(file.type))){report(Error('RECEIPT_FILE'));return;}
-  if(pending && (pending.cents!==cents||pending.date!==date||pending.note!==note||pending.file!==file)){tell('Ulang simpan dengan butiran asal untuk semak rekod terdahulu.',true);return;}
-  if(!pending&&cents>state.balance){report(Error('OVER'));return;}
-  if(!pending&&cents<state.minimum&&cents!==state.balance){report(Error('MIN'));return;}
+  if(file&&(!state.receiptUploads||file.size===0||file.size>3*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(file.type))){paymentError(Error('RECEIPT_FILE'));return;}
+  if(pending && (pending.cents!==cents||pending.date!==date||pending.note!==note||pending.file!==file)){showPaymentPopup('error','Semak percubaan sebelumnya','Guna butiran dan bukti pindahan yang sama untuk cuba semula.');return;}
+  if(!pending&&cents>state.balance){paymentError(Error('OVER'));return;}
+  if(!pending&&cents<state.minimum&&cents!==state.balance){paymentError(Error('MIN'));return;}
   pending=pending||{id:crypto.randomUUID(),cents,date,note,file};
-  busy=true;byId('save').disabled=true;byId('refresh').disabled=true;byId('logout').disabled=true;tell('Menyimpan bayaran…');
+  busy=true;
+  ledgerRevision++;
+  byId('save').disabled=true;
+  byId('refresh').disabled=true;
+  byId('logout').disabled=true;
+  tell();
+  showPaymentPopup('loading','Menyimpan rekod bayaran',file?'Bukti pindahan sedang dilampirkan.':'Sila tunggu sementara rekod disimpan.',cents);
   try{
     const {file,...payment}=pending;
     if(file) payment.receipt=await receiptData(file);
@@ -177,9 +243,13 @@ byId('payment').addEventListener('submit',async event=>{
     pending=null;
     byId('payment').reset();
     byId('date').value=today();
-    tell('Bayaran '+money(cents)+' dah direkodkan.');
+    showPaymentPopup('success','Bayaran dah direkodkan','Baki terkini '+money(state.balance)+'.',cents);
   }
-  catch(error){const uncertain=['NETWORK','BUSY','SERVER'].includes(error.message);if(!uncertain)pending=null;report(error,uncertain?' Tekan Rekod bayaran semula dengan butiran yang sama.':'');}
+  catch(error){
+    const uncertain=['NETWORK','BUSY','SERVER'].includes(error.message);
+    if(!uncertain)pending=null;
+    paymentError(error,uncertain?' Tekan Rekod bayaran semula dengan butiran yang sama.':'');
+  }
   finally{busy=false;byId('save').disabled=false;byId('refresh').disabled=false;byId('logout').disabled=false;}
 });
 let installPrompt;
