@@ -8,6 +8,7 @@
 <title>HutangAra</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
 :root{color-scheme:light;--ink:#2e2342;--muted:#645874;--accent:#633bb0;--paper:#f9f4fc;--edge:#fff9;--raise:0 13px 27px #64478420,inset 0 2px 3px #fff,inset 0 -4px 7px #58336e0d;font-family:ui-rounded,'Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 8% 0%,#ffe1d9 0,transparent 35%),radial-gradient(ellipse at 97% 20%,#ddd5ff 0,transparent 46%),#f5eff9;color:var(--ink)}[hidden]{display:none!important}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.58}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7047c7;outline-offset:3px}button:active:not(:disabled){transform:translateY(2px)}
@@ -44,7 +45,7 @@
 <p id="viewer-message" class="viewer-message" hidden>Akses semakan sahaja</p>
 <div class="columns" id="payment-columns"><section class="panel" id="owner-panel" hidden><h2>Rekod bayaran</h2><p class="hint" id="rule"></p><form id="payment"><div class="split"><label>Amaun (RM)<input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="50.00" required maxlength="8"></label><label>Tarikh bayar<input id="date" type="date" required></label></div><label>Catatan (pilihan)<textarea id="note" rows="2" maxlength="160" placeholder="Contoh: pindahan bank"></textarea></label><label id="receipt-field" hidden>Bukti pindahan (pilihan)<input id="receipt" type="file" accept="application/pdf,image/jpeg,image/png" aria-describedby="receipt-hint"><small class="muted" id="receipt-hint">PDF, JPG atau PNG. Maksimum 3 MB.</small></label><button id="save" class="primary form-button" type="submit">Rekod bayaran</button></form></section>
 <section class="panel"><h2>Sejarah transaksi</h2><p class="empty" id="empty">Belum ada bayaran direkodkan.</p><ol class="ledger" id="ledger"></ol></section></div></div>
-<footer class="foot">HutangAra · v1.3.0</footer></main>
+<footer class="foot">HutangAra · v1.3.1</footer></main>
 <dialog class="payment-popup" id="payment-popup" aria-labelledby="payment-popup-title" aria-describedby="payment-popup-detail">
   <div class="payment-figure" aria-hidden="true">
     <span id="payment-ring" class="payment-ring" hidden></span>
@@ -65,7 +66,35 @@ const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Kuala_Lumpu
 const money = cents => 'RM ' + (cents / 100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sessionName = 'hutangara.session';
 let session = sessionStorage.getItem(sessionName) || '';
-let state, pending, busy = false, ledgerRevision = 0;
+const pendingName = 'hutangara.pending';
+let state, pending = loadPending(), busy = false, ledgerRevision = 0;
+// Keep an unconfirmed payment ID across reloads so a retry cannot be recorded twice.
+function loadPending(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(pendingName)||'null');
+    if(saved&&/^[a-f0-9-]{36}$/.test(saved.id)&&Number.isSafeInteger(saved.cents)&&typeof saved.date==='string'&&typeof saved.note==='string')return {...saved,restored:true};
+  }catch(_){}
+  return null;
+}
+function savePending(){
+  try{
+    if(!pending){localStorage.removeItem(pendingName);return;}
+    const {id,cents,date,note,file,hadFile}=pending;
+    localStorage.setItem(pendingName,JSON.stringify({id,cents,date,note,hadFile:Boolean(file||hadFile)}));
+  }catch(_){}
+}
+function settlePending(record){
+  if(!pending||busy||!(record.role==='owner'||record.role===undefined))return '';
+  if(record.payments.some(row=>row.id===pending.id)){
+    pending=null;savePending();byId('payment').reset();byId('date').value=today();
+    return 'Bayaran sebelum ini sudah direkodkan.';
+  }
+  if(!pending.restored)return '';
+  byId('amount').value=(pending.cents/100).toFixed(2);
+  byId('date').value=pending.date;
+  byId('note').value=pending.note;
+  return 'Bayaran sebelum ini belum disahkan. '+(pending.hadFile?'Pilih semula bukti pindahan yang sama, kemudian tekan':'Tekan')+' Rekod bayaran. Kalau bayaran ini tak jadi, log keluar untuk batalkan.';
+}
 const errors = {AUTH:'Sesi tamat. Log masuk semula.', OWNER:'Akaun Google ini tiada akses.', FORBIDDEN:'Akaun ini ada akses semakan sahaja.', GOOGLE:'Log masuk Google gagal. Cuba semula.', CONFIG:'Tetapan Google Sign-In belum lengkap.', INPUT:'Semak amaun dan tarikh bayaran.', MIN:'Bayaran mesti sekurang-kurangnya RM50.', OVER:'Amaun melebihi baki hutang.', BUSY:'Sistem sedang sibuk. Cuba semula.', DUPLICATE:'ID transaksi bertindih. Muat semula dan semak sejarah.', SERVER:'Pelayan gagal memproses permintaan.', NETWORK:'Sambungan ke Google Sheets terputus. Cuba semula.', RECEIPT_FILE:'Pilih PDF, JPG atau PNG yang sah dan tidak melebihi 3 MB.', RECEIPT_FOLDER:'Folder bukti pindahan tidak tersedia.', RECEIPT_MISSING:'Bukti pindahan tidak dijumpai.'};
 function tell(message='', error=false){const el=byId('status');el.textContent=message;el.dataset.error=String(error);}
 const paymentPopup=byId('payment-popup');
@@ -151,7 +180,7 @@ async function sync(silent=false){
   if(!silent)tell('Menyemak rekod dalam Google Sheets…');
   try{
     const record=await api('read');
-    if(session===activeSession&&revision===ledgerRevision){render(record);if(!silent)tell();}
+    if(session===activeSession&&revision===ledgerRevision){render(record);const notice=settlePending(record);if(notice||!silent)tell(notice);}
   }catch(error){
     if(revision===ledgerRevision&&(session===activeSession||(error.message==='AUTH'&&!session))&&(!silent||error.message==='AUTH'))report(error);
   }finally{
@@ -210,7 +239,7 @@ byId('refresh').addEventListener('click',()=>sync());
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&session&&state&&!paymentPopup.open)sync(true);
 });
-byId('logout').addEventListener('click',async()=>{if(busy)return;const logout=api('logout');clearSession();pending=null;byId('payment').reset();byId('date').value=today();tell('Dah log keluar.');try{await logout;}catch(_){} });
+byId('logout').addEventListener('click',async()=>{if(busy)return;const logout=api('logout');clearSession();pending=null;savePending();byId('payment').reset();byId('date').value=today();tell('Dah log keluar.');try{await logout;}catch(_){} });
 byId('payment').addEventListener('invalid',event=>{
   event.preventDefault();
   if(!paymentPopup.open)paymentError(Error('INPUT'));
@@ -225,10 +254,12 @@ byId('payment').addEventListener('submit',async event=>{
   if(!cents||!date||date>today()||/[\u0000-\u001f\u007f]/.test(note)){paymentError(Error('INPUT'));return;}
   const file=byId('receipt').files[0];
   if(file&&(!state.receiptUploads||file.size===0||file.size>3*1024*1024||!['application/pdf','image/jpeg','image/png'].includes(file.type))){paymentError(Error('RECEIPT_FILE'));return;}
-  if(pending && (pending.cents!==cents||pending.date!==date||pending.note!==note||pending.file!==file)){showPaymentPopup('error','Semak percubaan sebelumnya','Guna butiran dan bukti pindahan yang sama untuk cuba semula.');return;}
+  if(pending&&pending.restored&&pending.cents===cents&&pending.date===date&&pending.note===note&&pending.hadFile===Boolean(file)){pending.file=file;pending.restored=false;}
+  if(pending && (pending.restored||pending.cents!==cents||pending.date!==date||pending.note!==note||pending.file!==file)){showPaymentPopup('error','Semak percubaan sebelumnya','Guna butiran dan bukti pindahan yang sama untuk cuba semula.');return;}
   if(!pending&&cents>state.balance){paymentError(Error('OVER'));return;}
   if(!pending&&cents<state.minimum&&cents!==state.balance){paymentError(Error('MIN'));return;}
   pending=pending||{id:crypto.randomUUID(),cents,date,note,file};
+  savePending();
   busy=true;
   ledgerRevision++;
   byId('save').disabled=true;
@@ -237,17 +268,19 @@ byId('payment').addEventListener('submit',async event=>{
   tell();
   showPaymentPopup('loading','Menyimpan rekod bayaran',file?'Bukti pindahan sedang dilampirkan.':'Sila tunggu sementara rekod disimpan.',cents);
   try{
-    const {file,...payment}=pending;
+    const {id,cents,date,note,file}=pending;
+    const payment={id,cents,date,note};
     if(file) payment.receipt=await receiptData(file);
     render(await api('record',payment));
     pending=null;
+    savePending();
     byId('payment').reset();
     byId('date').value=today();
     showPaymentPopup('success','Bayaran dah direkodkan','Baki terkini '+money(state.balance)+'.',cents);
   }
   catch(error){
     const uncertain=['NETWORK','BUSY','SERVER'].includes(error.message);
-    if(!uncertain)pending=null;
+    if(!uncertain&&error.message!=='AUTH'){pending=null;savePending();}
     paymentError(error,uncertain?' Tekan Rekod bayaran semula dengan butiran yang sama.':'');
   }
   finally{busy=false;byId('save').disabled=false;byId('refresh').disabled=false;byId('logout').disabled=false;}
