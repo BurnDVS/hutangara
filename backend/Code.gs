@@ -1,4 +1,3 @@
-const TOTAL = 300000;
 const MINIMUM = 5000;
 const RECEIPT_LIMIT = 3 * 1024 * 1024;
 const RECEIPT_COLUMN = 6;
@@ -19,8 +18,16 @@ function setupHutangAra() {
   console.log('Persediaan Sheet HutangAra siap.');
 }
 
+// Private values stay in Script Properties, never in this public repository.
+// TOTAL_CENTS: original debt in sen. VIEWER_NAME: name used in the email greeting.
+function totalCents_() {
+  const value = PropertiesService.getScriptProperties().getProperty('TOTAL_CENTS');
+  if (!/^[1-9]\d{0,8}$/.test(value || '')) throw new Error('Tetapkan TOTAL_CENTS dalam Script Properties.');
+  return Number(value);
+}
+
 function doGet() {
-  return json_({ok: true, service: 'HutangAra', api: 5});
+  return json_({ok: true, service: 'HutangAra', api: 6});
 }
 
 function doPost(e) {
@@ -138,7 +145,7 @@ function retryPaymentEmails() {
     if (!count || tab.getRange(1, EMAIL_COLUMN).getValue() !== EMAIL_HEADER) return;
     const rows = tab.getRange(2, 1, count, EMAIL_COLUMN).getValues();
     const payments = new Map(state_(tab).payments.map(payment => [payment.id, payment]));
-    let balance = TOTAL;
+    let balance = totalCents_();
     for (const [index, row] of rows.entries()) {
       const payment = payments.get(row[0]);
       if (!payment) continue;
@@ -151,7 +158,7 @@ function retryPaymentEmails() {
   }
 }
 
-function paymentEmail_(viewer, payment, balance) {
+function paymentEmail_(viewer, payment, balance, name = '') {
   const format = cents => 'RM' + (cents / 100).toLocaleString('en-MY', {
     minimumFractionDigits: 2, maximumFractionDigits: 2
   });
@@ -160,7 +167,7 @@ function paymentEmail_(viewer, payment, balance) {
     name: 'HutangAra',
     subject: 'HutangAra: Bayaran direkodkan',
     body: [
-      'Hai Ara,', '',
+      name ? 'Hai ' + name + ',' : 'Hai,', '',
       'Bayaran ' + format(payment.cents) + ' pada ' + payment.date.split('-').reverse().join('/') + ' telah direkodkan.',
       'Baki selepas bayaran ini: ' + format(balance), '',
       'Semak rekod bayaran di ' + REDIRECT_URI
@@ -170,7 +177,8 @@ function paymentEmail_(viewer, payment, balance) {
 
 function sendPaymentEmail_(status, viewer, payment, balance) {
   try {
-    MailApp.sendEmail(paymentEmail_(viewer, payment, balance));
+    const name = (PropertiesService.getScriptProperties().getProperty('VIEWER_NAME') || '').trim();
+    MailApp.sendEmail(paymentEmail_(viewer, payment, balance, name));
     status.setValue('sent');
     SpreadsheetApp.flush();
     return true;
@@ -253,20 +261,21 @@ function state_(tab) {
   const count = tab.getLastRow() - 1;
   const hasReceipts = tab.getRange(1, RECEIPT_COLUMN).getValue() === 'ID Bukti Pindahan';
   const rows = count ? tab.getRange(2, 1, count, hasReceipts ? RECEIPT_COLUMN : HEADERS.length).getValues() : [];
+  const total = totalCents_();
   const payments = [];
   const ids = new Set();
   let paid = 0;
   for (const [id, date, amount, note, recorded, receiptId = ''] of rows) {
     if ([id, date, amount, note, recorded, receiptId].every(value => value === '')) continue;
     const cents = Math.round(amount * 100);
-    if (!id || ids.has(id) || !date || typeof amount !== 'number' || amountError_(cents, TOTAL - paid)) {
+    if (!id || ids.has(id) || !date || typeof amount !== 'number' || amountError_(cents, total - paid)) {
       throw new Error('Rekod transaksi tidak sah. Semak jadual transaksi.');
     }
     ids.add(id);
     paid += cents;
     payments.push({id, date: date instanceof Date ? Utilities.formatDate(date, ZONE, 'yyyy-MM-dd') : String(date), cents, note: String(note), ...(receiptId ? {receiptId: String(receiptId)} : {})});
   }
-  return {ok: true, total: TOTAL, minimum: MINIMUM, paid, balance: TOTAL - paid, payments: payments.reverse()};
+  return {ok: true, total, minimum: MINIMUM, paid, balance: total - paid, payments: payments.reverse()};
 }
 
 function receiptFolder_(folderId) {
@@ -342,12 +351,12 @@ function json_(data) {
 function testHutangAra() {
   const key = 'a'.repeat(64);
   const sample = {id: Utilities.getUuid(), cents: 5000, date: '2024-01-01', note: ' Catatan '};
-  const email = paymentEmail_('viewer@example.com', sample, 295000);
+  const email = paymentEmail_('viewer@example.com', sample, 95000);
   const checks = [
-    email.to === 'viewer@example.com' && email.body.includes('RM50.00') && email.body.includes('RM2,950.00') && email.body.includes('01/01/2024') && email.body.includes(REDIRECT_URI),
-    amountError_(4999, TOTAL) === 'MIN',
-    amountError_(5000, TOTAL) === '',
-    amountError_(300001, TOTAL) === 'OVER',
+    email.to === 'viewer@example.com' && email.body.includes('RM50.00') && email.body.includes('RM950.00') && email.body.includes('01/01/2024') && email.body.includes(REDIRECT_URI),
+    amountError_(4999, 100000) === 'MIN',
+    amountError_(5000, 100000) === '',
+    amountError_(100001, 100000) === 'OVER',
     amountError_(2500, 2500) === '',
     amountError_(0, 0) === 'INPUT',
     validToken_(key) && !validToken_('z' + key.slice(1)) && !sessionRole_('invalid', null),
